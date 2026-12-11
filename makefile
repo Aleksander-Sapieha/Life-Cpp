@@ -1,6 +1,6 @@
 CXX=g++
 CXXW=i686-w64-mingw32-g++
-CXXSRC=src/main.cpp
+CXXSRC=src/main.cpp src/player.cpp src/save.cpp
 CXXOUTW=build-windows/life-cpp.exe
 CXXOUTLF=life-cpp
 CXXOUTL=build-linux/${CXXOUTLF}
@@ -19,11 +19,11 @@ all: windows linux
 
 windows:
 	@mkdir -p build-windows
-	@${CXXW} ${CXXSRC} -o ${CXXOUTW}
+	@${CXXW} -std=c++26 ${CXXSRC} -lstdc++exp -o ${CXXOUTW}
 
 linux:
 	@mkdir -p build-linux
-	@${CXX} ${CXXSRC} -o ${CXXOUTL}
+	@${CXX} -std=c++26 ${CXXSRC} -o ${CXXOUTL}
 
 clean:
 	@rm -rf build-windows
