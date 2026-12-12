@@ -1,9 +1,10 @@
+// Standard includes
 #include <iostream>
 #include <fstream>
 #include <string>
 #include <cstdlib>
-#include <utility>
 
+// Custom includes
 #include "utils.hpp"
 #include "player.hpp"
 #include "save.hpp"

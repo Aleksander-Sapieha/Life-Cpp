@@ -1,12 +1,14 @@
-#include <iostream>
+// Standard includes
 #include <fstream>
 #include <iomanip>
 #include <cstdlib>
 #include <filesystem>
 #include <utility>
 
+// Custom includes
 #include "save.hpp"
 #include "player.hpp"
+#include "print.hpp"
 
 bool get_save_name(std::string &filename) {
     #ifndef _WIN32
@@ -17,7 +19,7 @@ bool get_save_name(std::string &filename) {
         const char *variable = "APPDATA";
     #endif
         if (base == nullptr || *base == '\0') {
-            std::cerr << "Cannot locate save file: " << variable << " is not set." << std::endl;
+            print::errorln("Cannot locate save file: ", variable, " is not set.");
             return false;
         }
     #ifndef _WIN32
@@ -44,13 +46,13 @@ bool Save::saveGame(Player &player, const std::string &path) {
         std::filesystem::create_directories(parent, error);
     }
     if (error) {
-        std::cerr << "Failed to create save directory: " << error.message() << std::endl;
+        print::errorln("Failed to create save directory: ", error.message());
         return false;
     }
 
     std::ofstream file(path);
     if (!file) {
-        std::cerr << "Failed to open file for saving: " << path << std::endl;
+        print::errorln("Failed to open file for saving: ", path);
         return false;
     }
     file << "LIFE_CPP_SAVE " << VERSION << '\n'
@@ -61,7 +63,7 @@ bool Save::saveGame(Player &player, const std::string &path) {
 
     file.close();
     if (!file) {
-        std::cerr << "Failed to write save file: " << path << std::endl;
+        print::errorln("Failed to write save file: ", path);
         return false;
     }
     return true;
@@ -70,24 +72,24 @@ bool Save::saveGame(Player &player, const std::string &path) {
 bool Save::loadGame(Player &player, const std::string &path) {
     std::ifstream file(path);
     if (!file) {
-        std::cerr << "Failed to open save file: " << path << std::endl;
+        print::errorln("Failed to open save file: ", path);
         return false;
     }
 
     std::string header;
     file >> header;
     if (header != "LIFE_CPP_SAVE") {
-        std::cerr << "Invalid save file: " << path << std::endl;
+        print::errorln("Invalid save file: ", path);
         return false;
     }
 
     int version = 0;
     if (!(file >> version)) {
-        std::cerr << "Invalid save file version: " << path << std::endl;
+        print::errorln("Invalid save file version: ", path);
         return false;
     }
     if (version != VERSION) {
-        std::cerr << "Unsupported save file version: " << version << std::endl;
+        print::errorln("Unsupported save file version: ", version);
         return false;
     }
 
@@ -98,7 +100,7 @@ bool Save::loadGame(Player &player, const std::string &path) {
          >> loadedPlayer.ownsHouse >> loadedPlayer.retired;
 
     if (!file) {
-        std::cerr << "Failed to read save file: " << path << std::endl;
+        print::errorln("Failed to read save file: ", path);
         return false;
     }
     player = std::move(loadedPlayer);

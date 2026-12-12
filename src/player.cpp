@@ -1,7 +1,7 @@
 #include <string>
-#include <print>
 
 #include "player.hpp"
+#include "print.hpp"
 
 Player::Player(std::string n) {
     name = n;
@@ -18,18 +18,18 @@ Player::Player(std::string n) {
 }
 
 void Player::showStatus() {
-    std::println("\n--- Status ---");
-    std::println("Name: {}", name);
-    std::println("Age: {}", age);
-    std::println("Health: {}", health);
-    std::println("Happiness: {}", happiness);
-    std::println("Money: ${}", money);
-    std::println("Social: {}", social);
-    std::println("Job: {}", job);
-    std::println("Married: {}", (married ? "Yes" : "No"));
-    std::println("Children: {}", children);
-    std::println("Owns House: {}", (ownsHouse ? "Yes" : "No"));
-    std::println("Retired: {}", (retired ? "Yes" : "No"));
+    print::println("\n--- Status ---");
+    print::println("Name: ", name);
+    print::println("Age: ", age);
+    print::println("Health: ", health);
+    print::println("Happiness: ", happiness);
+    print::println("Money: $", money);
+    print::println("Social: ", social);
+    print::println("Job: ", job);
+    print::println("Married: ", (married ? "Yes" : "No"));
+    print::println("Children: ", children);
+    print::println("Owns House: ", (ownsHouse ? "Yes" : "No"));
+    print::println("Retired: ", (retired ? "Yes" : "No"));
 }
 
 bool Player::isAlive() {

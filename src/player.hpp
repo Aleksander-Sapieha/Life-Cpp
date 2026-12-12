@@ -1,7 +1,7 @@
 #pragma once
 
+// Standard includes
 #include <string>
-
 
 class Player {
 public:

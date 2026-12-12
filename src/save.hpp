@@ -1,5 +1,9 @@
 #pragma once
+
+//Standard includes
 #include <string>
+
+// Custom includes
 #include "player.hpp"
 
 #ifndef VERSION
