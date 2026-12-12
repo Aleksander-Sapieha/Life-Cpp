@@ -9,19 +9,21 @@
 #include "save.hpp"
 #include "player.hpp"
 #include "print.hpp"
+#include "ptr.hpp"
 
-bool get_save_name(std::string &filename) {
-    #ifndef _WIN32
-        const char *base = std::getenv("HOME");
-        const char *variable = "HOME";
-    #else
-        const char *base = std::getenv("APPDATA");
-        const char *variable = "APPDATA";
-    #endif
-        if (base == nullptr || *base == '\0') {
-            print::errorln("Cannot locate save file: ", variable, " is not set.");
-            return false;
-        }
+bool get_save_name(std::string& filename) {
+#ifndef _WIN32
+    auto base = std::getenv("HOME");
+    constexpr auto variable = "HOME";
+#else
+    auto base = std::getenv("APPDATA");
+    constexpr auto variable = "APPDATA";
+#endif
+
+    if (!ptr::valid(base) || ptr::empty(base)) {
+        print::errorln("Cannot locate save file: ", variable, " is not set.");
+        return false;
+    }
     #ifndef _WIN32
         filename = (std::filesystem::path(base) / "share" / ".lifecpp-world" / "save.dat").string();
     #else
