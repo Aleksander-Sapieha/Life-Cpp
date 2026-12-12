@@ -11,7 +11,6 @@
 #include "print.hpp"
 #include "input.hpp"
 
-
 void randomEvent(Player &p) {
     int event = rand() % 5;
     switch(event) {
