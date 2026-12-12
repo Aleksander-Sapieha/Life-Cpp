@@ -3,36 +3,46 @@
 #include <fstream>
 #include <string>
 #include <cstdlib>
+#include <sourceguy/print.hpp>
+#include <sourceguy/input.hpp>
+#include <sourceguy/terminal.hpp>
 
 // Custom includes
-#include "utils.hpp"
 #include "player.hpp"
 #include "save.hpp"
-#include "print.hpp"
-#include "input.hpp"
 
 void randomEvent(Player &p) {
     int event = rand() % 5;
     switch(event) {
         case 0:
+            terminal::set_color(TERMINAL_COLOR_GREEN);
             print::println("You found a small gift! Money +10, Happiness +5");
             p.money += 10; p.happiness += 5;
+            terminal::set_color(TERMINAL_COLOR_DEFAULT);
             break;
         case 1:
+            terminal::set_color(TERMINAL_COLOR_RED);
             print::println("You caught a cold. Health -10, Happiness -5");
             p.health -= 10; p.happiness -= 5;
+            terminal::set_color(TERMINAL_COLOR_DEFAULT);
             break;
         case 2:
+            terminal::set_color(TERMINAL_COLOR_BLUE);
             print::println("Your friend invited you out. Social +10, Happiness +10, Money -5");
             p.social += 10; p.happiness += 10; p.money -= 5;
+            terminal::set_color(TERMINAL_COLOR_DEFAULT);
             break;
         case 3:
+            terminal::set_color(TERMINAL_COLOR_RED);
             print::println("Unexpected car repair! Money -20, Happiness -5");
             p.money -= 20; p.happiness -= 5;
+            terminal::set_color(TERMINAL_COLOR_DEFAULT);
             break;
         case 4:
+            terminal::set_color(TERMINAL_COLOR_GREEN);
             print::println("You exercised and ate healthy today. Health +10, Happiness +5");
             p.health += 10; p.happiness += 5;
+            terminal::set_color(TERMINAL_COLOR_DEFAULT);
             break;
     }
 
@@ -46,76 +56,67 @@ void randomEvent(Player &p) {
 }
 
 void chooseAction(Player &p) {
+    terminal::set_text_style(TERMINAL_TEXT_BOLD);
     print::println("\nWhat do you want to do today?");
+    terminal::set_text_style(TERMINAL_TEXT_DEFAULT);
     print::println("1. Work");
     print::println("2. Relax");
     print::println("3. Exercise");
     print::println("4. Socialize");
     print::println("5. Look for a job");
     print::println("6. Buy a house");
-    int choice;
-    std::cin >> choice;
+    std::string choice;
+    choice = input::get_input("> ");
 
-    switch(choice) {
-        case 1:
+        if(choice == "1") {
             if(p.job == "Unemployed") {
-                #ifdef CLEAR
-                    system(CLEAR);
-                #endif
+                terminal::clear_terminal();
+                terminal::set_color(TERMINAL_COLOR_RED);
                 print::println("You are unemployed, cannot work.");
+                terminal::set_color(TERMINAL_COLOR_DEFAULT);
             }
 
             else {
-                #ifdef CLEAR
-                    system(CLEAR);
-                #endif
+                terminal::clear_terminal();
+                terminal::set_color(TERMINAL_COLOR_GREEN);
                 print::println("You worked at your job. Money +50, Happiness -10, Health -5");
                 p.money += 50; p.happiness -= 10; p.health -= 5;
+                terminal::set_color(TERMINAL_COLOR_DEFAULT);
             }
-            break;
-        case 2:
-            #ifdef CLEAR
-                system(CLEAR);
-            #endif
+
+        } else if(choice == "2") {
+            terminal::clear_terminal();
+            terminal::set_color(TERMINAL_COLOR_GREEN);
             print::println("You relaxed. Happiness +15, Health +5");
             p.happiness += 15; p.health += 5; p.social -= 5;
-            break;
+            terminal::set_color(TERMINAL_COLOR_DEFAULT);
 
-        case 3:
-            #ifdef CLEAR
-                system(CLEAR);
-            #endif
+        } else if(choice == "3") {
+            terminal::clear_terminal();
+            terminal::set_color(TERMINAL_COLOR_GREEN);
             print::println("You exercised. Health +15, Happiness +5");
             p.health += 15; p.happiness += 5;
-            break;
+            terminal::set_color(TERMINAL_COLOR_DEFAULT);
 
-        case 4:
-            #ifdef CLEAR
-                system(CLEAR);
-            #endif
+        } else if(choice == "4") {
+            terminal::clear_terminal();
+            terminal::set_color(TERMINAL_COLOR_BLUE);
             print::println("You socialized. Social +20, Happiness +10, Money -10");
             p.social += 20; p.happiness += 10; p.money -= 10;
-            break;
+            terminal::set_color(TERMINAL_COLOR_DEFAULT);
 
-        case 5:
-            #ifdef CLEAR
-                system(CLEAR);
-            #endif
+        } else if(choice == "5") {
+            terminal::clear_terminal();
             print::println("Choose a job:\n1. Engineer (Money +70/day)\n2. Artist (Money +30/day, Happiness +10)\n3. Teacher (Money +40/day, Social +10)");
-            int jobChoice;
-            jobChoice = input::getInput<int>("> ");
-            switch(jobChoice) {
-                case 1: p.job = "Engineer"; break;
-                case 2: p.job = "Artist"; break;
-                case 3: p.job = "Teacher"; break;
-                default: print::println("Invalid choice."); break;
-            }
-            break;
+            std::string jobChoice;
+            jobChoice = input::get_input("> ");
+            if(jobChoice == "1") p.job = "Engineer";
+            else if(jobChoice == "2") p.job = "Artist";
+            else if(jobChoice == "3") p.job = "Teacher";
+            else print::println("Invalid choice.");
 
-        case 6:
-            #ifdef CLEAR
-                system(CLEAR);
-            #endif
+        } else if(choice == "6") {
+            terminal::clear_terminal();
             if(!p.ownsHouse && p.money >= 100) {
                 print::println("You bought a house! Money -100, Happiness +20");
                 p.ownsHouse = true; p.money -= 100; p.happiness += 20;
@@ -124,26 +125,25 @@ void chooseAction(Player &p) {
             } else {
                 print::println("Not enough money to buy a house.");
             }
-            break;
 
-            case 7:
-                #ifdef CLEAR
-                    system(CLEAR);
-                #endif
+        } else if(choice == "7") {
+            terminal::clear_terminal();
                 if(p.married) {
+                    terminal::set_color(TERMINAL_COLOR_YELLOW);
                     print::println("You had a child! Happiness +20, Social +10, Money -20");
                     p.children += 1; p.happiness += 20; p.social += 10; p.money -= 20;
+                    terminal::set_color(TERMINAL_COLOR_DEFAULT);
                 } else {
+                    terminal::set_color(TERMINAL_COLOR_RED);
                     print::println("You must be married to have a child.");
+                    terminal::set_color(TERMINAL_COLOR_DEFAULT);
                 }
-            break;
 
-        default:
-            #ifdef CLEAR
-                system(CLEAR);
-            #endif
+        } else {
+            terminal::clear_terminal();
+            terminal::set_color(TERMINAL_COLOR_CYAN);
             print::println("You did nothing today.");
-            break;
+            terminal::set_color(TERMINAL_COLOR_DEFAULT);
     }
 
     // Keep stats in bounds
@@ -171,7 +171,7 @@ int main(int argc, char **argv) {
             print::println("The saved game has ended. Starting a new game.");
         }
         print::println("Enter your name:");
-        playerName = input::getInput<std::string>("> ");
+        playerName = input::get_input("> ");
         player = Player(playerName);
     }
     if(savePathAvailable && !Save::saveGame(player, savePath)) {
@@ -185,7 +185,9 @@ int main(int argc, char **argv) {
 
         // Retire at 65
         if(player.age >= 65 && !player.retired) {
+            terminal::set_color(TERMINAL_COLOR_YELLOW);
             print::println("You have reached retirement age. You are now retired.");
+            terminal::set_color(TERMINAL_COLOR_DEFAULT);
             player.retired = true;
             player.job = "Retired";
         }
@@ -195,11 +197,12 @@ int main(int argc, char **argv) {
             return 1;
         }
     }
-
-    print::println("\nGame Over! {} lived until age {}.", player.name, player.age);
-    print::println("Final Stats: Happiness {}, Health {}, Money ${}, Social {}, Children {}, House {}",
-         player.happiness, player.health, player.money, player.social, player.children,
-         player.ownsHouse ? "Yes" : "No");
+    terminal::set_color(TERMINAL_COLOR_RED);
+    print::println("Game Over! ", player.name, " lived until age ", player.age);
+    terminal::set_color(TERMINAL_COLOR_DEFAULT);
+    print::println("Final Stats: Happiness", player.happiness, "Health", player.health, \
+        "Money $", player.money, "Social", player.social, "Children", player.children, \
+        "House", player.ownsHouse ? "Yes" : "No", "Retired", player.retired ? "Yes" : "No");
 
     return 0;
 }

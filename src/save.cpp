@@ -4,11 +4,12 @@
 #include <cstdlib>
 #include <filesystem>
 #include <utility>
+#include <sourceguy/terminal.hpp>
+#include <sourceguy/print.hpp>
 
 // Custom includes
 #include "save.hpp"
 #include "player.hpp"
-#include "print.hpp"
 #include "ptr.hpp"
 
 bool get_save_name(std::string& filename) {
@@ -48,13 +49,17 @@ bool Save::saveGame(Player &player, const std::string &path) {
         std::filesystem::create_directories(parent, error);
     }
     if (error) {
+        terminal::set_color(TERMINAL_COLOR_RED);
         print::errorln("Failed to create save directory: ", error.message());
+        terminal::set_color(TERMINAL_COLOR_DEFAULT);
         return false;
     }
 
     std::ofstream file(path);
     if (!file) {
+        terminal::set_color(TERMINAL_COLOR_RED);
         print::errorln("Failed to open file for saving: ", path);
+        terminal::set_color(TERMINAL_COLOR_DEFAULT);
         return false;
     }
     file << "LIFE_CPP_SAVE " << VERSION << '\n'
@@ -65,7 +70,9 @@ bool Save::saveGame(Player &player, const std::string &path) {
 
     file.close();
     if (!file) {
+        terminal::set_color(TERMINAL_COLOR_RED);
         print::errorln("Failed to write save file: ", path);
+        terminal::set_color(TERMINAL_COLOR_DEFAULT);
         return false;
     }
     return true;
@@ -74,24 +81,32 @@ bool Save::saveGame(Player &player, const std::string &path) {
 bool Save::loadGame(Player &player, const std::string &path) {
     std::ifstream file(path);
     if (!file) {
+        terminal::set_color(TERMINAL_COLOR_RED);
         print::errorln("Failed to open save file: ", path);
+        terminal::set_color(TERMINAL_COLOR_DEFAULT);
         return false;
     }
 
     std::string header;
     file >> header;
     if (header != "LIFE_CPP_SAVE") {
+        terminal::set_color(TERMINAL_COLOR_RED);
         print::errorln("Invalid save file: ", path);
+        terminal::set_color(TERMINAL_COLOR_DEFAULT);
         return false;
     }
 
     int version = 0;
     if (!(file >> version)) {
+        terminal::set_color(TERMINAL_COLOR_RED);
         print::errorln("Invalid save file version: ", path);
+        terminal::set_color(TERMINAL_COLOR_DEFAULT);
         return false;
     }
     if (version != VERSION) {
+        terminal::set_color(TERMINAL_COLOR_RED);
         print::errorln("Unsupported save file version: ", version);
+        terminal::set_color(TERMINAL_COLOR_DEFAULT);
         return false;
     }
 
@@ -102,7 +117,9 @@ bool Save::loadGame(Player &player, const std::string &path) {
          >> loadedPlayer.ownsHouse >> loadedPlayer.retired;
 
     if (!file) {
+        terminal::set_color(TERMINAL_COLOR_RED);
         print::errorln("Failed to read save file: ", path);
+        terminal::set_color(TERMINAL_COLOR_DEFAULT);
         return false;
     }
     player = std::move(loadedPlayer);
