@@ -57,7 +57,12 @@ void randomEvent(Player &p) {
 
 void chooseAction(Player &p) {
     print::println("\nWhat do you want to do today?");
-    print::println("1. Work\n2. Relax\n3. Exercise\n4. Socialize\n5. Look for a job");
+    print::println("1. Work");
+    print::println("2. Relax");
+    print::println("3. Exercise");
+    print::println("4. Socialize");
+    print::println("5. Look for a job");
+    print::println("6. Buy a house");
     int choice;
     std::cin >> choice;
 
