@@ -11,15 +11,6 @@
 #include "print.hpp"
 #include "input.hpp"
 
-inline bool exists (const std::string& name) {
-    if (FILE *file = fopen(name.c_str(), "r")) {
-        fclose(file);
-        return true;
-    } else {
-        return false;
-    }   
-}
-
 
 void randomEvent(Player &p) {
     int event = rand() % 5;
