@@ -2,12 +2,13 @@
 #include <fstream>
 #include <string>
 #include <cstdlib>
-#include <print>
 #include <utility>
 
 #include "utils.hpp"
 #include "player.hpp"
 #include "save.hpp"
+#include "print.hpp"
+#include "input.hpp"
 
 inline bool exists (const std::string& name) {
     if (FILE *file = fopen(name.c_str(), "r")) {
@@ -23,23 +24,23 @@ void randomEvent(Player &p) {
     int event = rand() % 5;
     switch(event) {
         case 0:
-            std::println("You found a small gift! Money +10, Happiness +5");
+            print::println("You found a small gift! Money +10, Happiness +5");
             p.money += 10; p.happiness += 5;
             break;
         case 1:
-            std::println("You caught a cold. Health -10, Happiness -5");
+            print::println("You caught a cold. Health -10, Happiness -5");
             p.health -= 10; p.happiness -= 5;
             break;
         case 2:
-            std::println("Your friend invited you out. Social +10, Happiness +10, Money -5");
+            print::println("Your friend invited you out. Social +10, Happiness +10, Money -5");
             p.social += 10; p.happiness += 10; p.money -= 5;
             break;
         case 3:
-            std::println("Unexpected car repair! Money -20, Happiness -5");
+            print::println("Unexpected car repair! Money -20, Happiness -5");
             p.money -= 20; p.happiness -= 5;
             break;
         case 4:
-            std::println("You exercised and ate healthy today. Health +10, Happiness +5");
+            print::println("You exercised and ate healthy today. Health +10, Happiness +5");
             p.health += 10; p.happiness += 5;
             break;
     }
@@ -54,8 +55,8 @@ void randomEvent(Player &p) {
 }
 
 void chooseAction(Player &p) {
-    std::println("\nWhat do you want to do today?");
-    std::println("1. Work\n2. Relax\n3. Exercise\n4. Socialize\n5. Look for a job");
+    print::println("\nWhat do you want to do today?");
+    print::println("1. Work\n2. Relax\n3. Exercise\n4. Socialize\n5. Look for a job");
     int choice;
     std::cin >> choice;
 
@@ -65,14 +66,14 @@ void chooseAction(Player &p) {
                 #ifdef CLEAR
                     system(CLEAR);
                 #endif
-                std::println("You are unemployed, cannot work.");
+                print::println("You are unemployed, cannot work.");
             }
 
             else {
                 #ifdef CLEAR
                     system(CLEAR);
                 #endif
-                std::println("You worked at your job. Money +50, Happiness -10, Health -5");
+                print::println("You worked at your job. Money +50, Happiness -10, Health -5");
                 p.money += 50; p.happiness -= 10; p.health -= 5;
             }
             break;
@@ -80,7 +81,7 @@ void chooseAction(Player &p) {
             #ifdef CLEAR
                 system(CLEAR);
             #endif
-            std::println("You relaxed. Happiness +15, Health +5");
+            print::println("You relaxed. Happiness +15, Health +5");
             p.happiness += 15; p.health += 5; p.social -= 5;
             break;
 
@@ -88,7 +89,7 @@ void chooseAction(Player &p) {
             #ifdef CLEAR
                 system(CLEAR);
             #endif
-            std::println("You exercised. Health +15, Happiness +5");
+            print::println("You exercised. Health +15, Happiness +5");
             p.health += 15; p.happiness += 5;
             break;
 
@@ -96,7 +97,7 @@ void chooseAction(Player &p) {
             #ifdef CLEAR
                 system(CLEAR);
             #endif
-            std::println("You socialized. Social +20, Happiness +10, Money -10");
+            print::println("You socialized. Social +20, Happiness +10, Money -10");
             p.social += 20; p.happiness += 10; p.money -= 10;
             break;
 
@@ -104,14 +105,14 @@ void chooseAction(Player &p) {
             #ifdef CLEAR
                 system(CLEAR);
             #endif
-            std::println("Choose a job:\n1. Engineer (Money +70/day)\n2. Artist (Money +30/day, Happiness +10)\n3. Teacher (Money +40/day, Social +10)");
+            print::println("Choose a job:\n1. Engineer (Money +70/day)\n2. Artist (Money +30/day, Happiness +10)\n3. Teacher (Money +40/day, Social +10)");
             int jobChoice;
-            std::cin >> jobChoice;
+            jobChoice = input::getInput<int>("> ");
             switch(jobChoice) {
                 case 1: p.job = "Engineer"; break;
                 case 2: p.job = "Artist"; break;
                 case 3: p.job = "Teacher"; break;
-                default: std::println("Invalid choice."); break;
+                default: print::println("Invalid choice."); break;
             }
             break;
 
@@ -120,12 +121,12 @@ void chooseAction(Player &p) {
                 system(CLEAR);
             #endif
             if(!p.ownsHouse && p.money >= 100) {
-                std::println("You bought a house! Money -100, Happiness +20");
+                print::println("You bought a house! Money -100, Happiness +20");
                 p.ownsHouse = true; p.money -= 100; p.happiness += 20;
             } else if(p.ownsHouse) {
-                std::println("You already own a house.");
+                print::println("You already own a house.");
             } else {
-                std::println("Not enough money to buy a house.");
+                print::println("Not enough money to buy a house.");
             }
             break;
 
@@ -134,10 +135,10 @@ void chooseAction(Player &p) {
                     system(CLEAR);
                 #endif
                 if(p.married) {
-                    std::println("You had a child! Happiness +20, Social +10, Money -20");
+                    print::println("You had a child! Happiness +20, Social +10, Money -20");
                     p.children += 1; p.happiness += 20; p.social += 10; p.money -= 20;
                 } else {
-                    std::println("You must be married to have a child.");
+                    print::println("You must be married to have a child.");
                 }
             break;
 
@@ -145,7 +146,7 @@ void chooseAction(Player &p) {
             #ifdef CLEAR
                 system(CLEAR);
             #endif
-            std::println("You did nothing today.");
+            print::println("You did nothing today.");
             break;
     }
 
@@ -171,13 +172,10 @@ int main(int argc, char **argv) {
     }
     if (!hasSave || !player.isAlive() || player.age > 100) {
         if (hasSave) {
-            std::println("The saved game has ended. Starting a new game.");
+            print::println("The saved game has ended. Starting a new game.");
         }
-        std::println("Enter your name:");
-        if (!(std::cin >> playerName)) {
-            std::cerr << "Failed to read player name." << std::endl;
-            return 1;
-        }
+        print::println("Enter your name:");
+        playerName = input::getInput<std::string>("> ");
         player = Player(playerName);
     }
     if(savePathAvailable && !Save::saveGame(player, savePath)) {
@@ -191,7 +189,7 @@ int main(int argc, char **argv) {
 
         // Retire at 65
         if(player.age >= 65 && !player.retired) {
-            std::println("You have reached retirement age. You are now retired.");
+            print::println("You have reached retirement age. You are now retired.");
             player.retired = true;
             player.job = "Retired";
         }
@@ -202,8 +200,8 @@ int main(int argc, char **argv) {
         }
     }
 
-    std::println("\nGame Over! {} lived until age {}.", player.name, player.age);
-    std::println("Final Stats: Happiness {}, Health {}, Money ${}, Social {}, Children {}, House {}",
+    print::println("\nGame Over! {} lived until age {}.", player.name, player.age);
+    print::println("Final Stats: Happiness {}, Health {}, Money ${}, Social {}, Children {}, House {}",
          player.happiness, player.health, player.money, player.social, player.children,
          player.ownsHouse ? "Yes" : "No");
 
