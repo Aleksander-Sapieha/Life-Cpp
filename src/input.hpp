@@ -1,5 +1,6 @@
 #pragma once
 
+// Standard includes
 #include <string>
 
 namespace input {
@@ -7,4 +8,5 @@ namespace input {
     T getInput(const std::string& prompt);
 }
 
+// Template implementation include
 #include "input.tpp"

@@ -1,6 +1,9 @@
+// Standard includes
 #include <string>
 #include <iostream>
 #include <limits>
+
+// Custom includes
 #include "print.hpp"
 
 namespace input {
